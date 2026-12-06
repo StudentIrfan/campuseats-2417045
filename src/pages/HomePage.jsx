@@ -1,15 +1,24 @@
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import VendorCard from '../components/VendorCard.jsx'
 import SpecialBanner from '../components/SpecialBanner.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
 import { useVendors } from '../hooks/useVendors.js'
+import { useAuth } from '../hooks/useAuth.js'
 
 function HomePage() {
     const { vendors, loading, error, reload } = useVendors()
+    const { user, loading: authLoading } = useAuth()
+    const location = useLocation()
+    const displayName = user?.displayName || user?.email
+
+    const specialVendors = vendors.filter((vendor) => {
+        const specialItem = vendor.menu.find((item) => item.special === true)
+        return Boolean(specialItem && vendor.dailySpecial)
+    })
 
     let content
 
-    if (loading) {
+    if (loading || authLoading) {
         content = <Loading />
     } else if (error) {
         content = <ErrorMessage message={error} onRetry={reload} />
@@ -18,31 +27,44 @@ function HomePage() {
     } else {
         content = (
             <>
-                <section>
-                    <h2 className="section-title">Today's Specials</h2>
+                {specialVendors.length > 0 && (
+                    <section>
+                        <h2 className="section-title">
+                            {user ? `Today’s special for ${displayName}` : "Today's Specials"}
+                        </h2>
 
-                    <div className="grid">
-                        {vendors.map((vendor) => {
-                            const specialItem = vendor.menu.find(
-                                (item) => item.special === true
-                            )
+                        {user ? (
+                            <div className="grid">
+                                {specialVendors.map((vendor) => {
+                                    const specialItem = vendor.menu.find(
+                                        (item) => item.special === true
+                                    )
 
-                            if (!specialItem || !vendor.dailySpecial) {
-                                return null
-                            }
-
-                            return (
-                                <SpecialBanner
-                                    key={vendor.id}
-                                    item={specialItem}
-                                    vendorName={vendor.name}
-                                    endTime={vendor.dailySpecial.endTime}
-                                    to={`/vendor/${vendor.id}`}
-                                />
-                            )
-                        })}
-                    </div>
-                </section>
+                                    return (
+                                        <SpecialBanner
+                                            key={vendor.id}
+                                            item={specialItem}
+                                            vendorName={vendor.name}
+                                            endTime={vendor.dailySpecial.endTime}
+                                            to={`/vendor/${vendor.id}`}
+                                        />
+                                    )
+                                })}
+                            </div>
+                        ) : (
+                            <div className="card row">
+                                <p className="muted">Log in to see today’s special</p>
+                                <Link
+                                    to="/login"
+                                    state={{ from: location.pathname }}
+                                    className="btn btn-small"
+                                >
+                                    Log in
+                                </Link>
+                            </div>
+                        )}
+                    </section>
+                )}
 
                 <section>
                     <h2 className="section-title">Choose a vendor</h2>

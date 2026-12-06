@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
+import { useAuth } from '../hooks/useAuth.js'
 
 function getRemainingMs(endTime) {
     const [hours, minutes] = endTime.split(':').map(Number)
@@ -33,9 +34,13 @@ function formatCountdown(remainingMs) {
 }
 
 function SpecialBanner({ item, vendorName, endTime, onAdd, to }) {
+    const { user, loading } = useAuth()
+    const location = useLocation()
     const [remainingMs, setRemainingMs] = useState(() => getRemainingMs(endTime))
 
     useEffect(() => {
+        if (!user) return
+
         const updateCountdown = () => {
             setRemainingMs(getRemainingMs(endTime))
         }
@@ -44,7 +49,26 @@ function SpecialBanner({ item, vendorName, endTime, onAdd, to }) {
         const intervalId = setInterval(updateCountdown, 1000)
 
         return () => clearInterval(intervalId)
-    }, [endTime])
+    }, [endTime, user])
+
+    if (loading) {
+        return null
+    }
+
+    if (!user) {
+        return (
+            <article className="card row daily-special">
+                <p className="muted">Log in to see today’s special</p>
+                <Link
+                    to="/login"
+                    state={{ from: location.pathname }}
+                    className="btn btn-small"
+                >
+                    Log in
+                </Link>
+            </article>
+        )
+    }
 
     if (!item) {
         return <p className="muted">The daily special is not configured correctly.</p>

@@ -4,11 +4,14 @@ import SpecialBanner from '../components/SpecialBanner.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
 import { useVendors } from '../hooks/useVendors.js'
 import useCart from '../hooks/useCart.js'
+import { useAuth } from '../hooks/useAuth.js'
 
 function VendorPage() {
     const { id } = useParams()
     const { vendors, loading, error, reload } = useVendors()
     const { addToCart } = useCart()
+    const { user, loading: authLoading } = useAuth()
+    const displayName = user?.displayName || user?.email
 
     const selectedVendor = vendors.find((vendor) => vendor.id === id) ?? null
 
@@ -18,7 +21,7 @@ function VendorPage() {
 
     let content
 
-    if (loading) {
+    if (loading || authLoading) {
         content = <Loading />
     } else if (error) {
         content = <ErrorMessage message={error} onRetry={reload} />
@@ -39,7 +42,9 @@ function VendorPage() {
 
                 {specialItem && selectedVendor.dailySpecial && (
                     <section>
-                        <h2 className="section-title">Today's Special</h2>
+                        <h2 className="section-title">
+                            {user ? `Today’s special for ${displayName}` : "Today's Special"}
+                        </h2>
 
                         <SpecialBanner
                             item={specialItem}
