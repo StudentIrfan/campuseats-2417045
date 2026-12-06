@@ -275,4 +275,18 @@ background: #fff; cursor: pointer; }
 .form label { font-weight: 600; font-size: 0.9rem; margin-top: 0.5rem; }
 .form input, .form select { padding: 0.5rem; border: 1px solid #c5cbd3; border-radius: 8px; font: inherit; }
 .field-error { color: #b3261e; font-size: 0.85rem; margin: 0; }
+.field-success { color: #1b7a3a; font-size: 0.85rem; margin: 0; }
+.forgot-link {
+    align-self: flex-start;
+    background: none;
+    border: 0;
+    padding: 0;
+    margin-top: 0.25rem;
+    font: inherit;
+    font-size: 0.9rem;
+    color: var(--green);
+    text-decoration: underline;
+    cursor: pointer;
+}
+.forgot-link:disabled { color: var(--muted); cursor: not-allowed; }
 .error { border-left: 4px solid #b3261e; }
