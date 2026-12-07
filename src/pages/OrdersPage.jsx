@@ -1,12 +1,19 @@
 import { Link } from 'react-router'
-import useCart from '../hooks/useCart.js'
+import { useMyOrders } from '../hooks/useMyOrders.js'
+import OrderStatus from '../components/OrderStatus.jsx'
+import { Loading, ErrorMessage } from '../components/Status.jsx'
+import OrderActions from '../components/OrderActions.jsx'
 
 function OrdersPage() {
-    const { orders } = useCart()
+    const { orders, loading, error } = useMyOrders()
 
     let content
 
-    if (orders.length === 0) {
+    if (loading) {
+        content = <Loading />
+    } else if (error) {
+        content = <ErrorMessage message={error} onRetry={() => window.location.reload()} />
+    } else if (orders.length === 0) {
         content = (
             <section className="card">
                 <h3>No orders yet</h3>
@@ -16,44 +23,26 @@ function OrdersPage() {
         )
     } else {
         content = (
-            <div className="order-list">
+            <ul className="order-list">
                 {orders.map((order) => (
-                    <section className="card order-card" key={order.id}>
-                        <h3>Order #{order.id}</h3>
-
-                        <p>Name: {order.name}</p>
-                        <p>Mahallah: {order.mahallah}</p>
-                        <p>Pickup Time: {order.pickupTime}</p>
-
-                        <p className="muted">
-                            Placed on: {new Date(order.placedAt).toLocaleString()}
-                        </p>
-
-                        <h4>Ordered Items</h4>
-                        <ul>
-                            {order.items.map((line) => (
-                                <li key={line.item.id}>
-                                    {line.item.name} × {line.qty}
-                                    {' - RM '}
-                                    {(line.item.price * line.qty).toFixed(2)}
-                                </li>
-                            ))}
-                        </ul>
-
-                        <p className="cart-total">
-                            Total: RM {order.total.toFixed(2)}
-                        </p>
-                    </section>
+                    <li key={order.id} className="card">
+                        <p className="cart-name">{order.vendorName} · pickup {order.pickupTime}</p>
+                        <p className="muted">{order.items.map((i) => `${i.qty}× ${i.name}`).join(', ')}</p>
+                        <p className="muted">Placed {order.createdAt ? order.createdAt.toDate().toLocaleString('en-MY') : 'just now'}</p>
+                        <p className="price">RM {order.total.toFixed(2)}</p>
+                        <OrderStatus status={order.status} />
+                        {order.status === 'Received' && <OrderActions order={order} />}
+                    </li>
                 ))}
-            </div>
+            </ul>
         )
     }
 
     return (
-        <main className="container">
+        <section>
             <h2 className="section-title">Order History</h2>
             {content}
-        </main>
+        </section>
     )
 }
 

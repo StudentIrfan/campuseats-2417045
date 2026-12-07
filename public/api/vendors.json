@@ -13,7 +13,8 @@
                 "price": 35.90,
                 "category": "Tenders",
                 "available": true,
-                "special": true
+                "special": true,
+                "specialEndsAt": "22:29"
             },
             {
                 "id": "2417045-m2",
@@ -79,11 +80,7 @@
                 "category": "Drinks",
                 "available": true
             }
-        ],
-        "dailySpecial": {
-            "itemId": "2417045-m2",
-            "endTime": "22:29"
-        }
+        ]
     },
     {
         "id": "2418497-gepuk-t20",
@@ -123,7 +120,8 @@
                 "price": 18.00,
                 "category": "Sets",
                 "available": true,
-                "special": true
+                "special": true,
+                "specialEndsAt": "19:59"
             },
             {
                 "id": "2418497-m5-add-nasi",
@@ -157,11 +155,7 @@
                 "category": "Drinks",
                 "available": true
             }
-        ],
-        "dailySpecial": {
-            "itemId": "2418497-m4-set-t20",
-            "endTime": "19:59"
-        }
+        ]
     },
     {
         "id": "2416229-woodfire",
@@ -177,7 +171,8 @@
                 "price": 38.90,
                 "category": "Burgers",
                 "available": true,
-                "special": true
+                "special": true,
+                "specialEndsAt": "21:59"
             },
             {
                 "id": "2416229-m2-smoked-beef",
@@ -235,11 +230,7 @@
                 "category": "Drinks",
                 "available": true
             }
-        ],
-        "dailySpecial": {
-            "itemId": "2416229-m1-brisket-burger",
-            "endTime": "21:59"
-        }
+        ]
     },
     {
         "id": "2412833-mcdonalds",
@@ -310,7 +301,8 @@
                 "category": "Desserts",
                 "available": true,
                 "popular": false,
-                "special": true
+                "special": true,
+                "specialEndsAt": "23:59"
             },
             {
                 "id": "2412833-m8",
@@ -330,10 +322,6 @@
                 "available": false,
                 "popular": false
             }
-        ],
-        "dailySpecial": {
-            "itemId": "2412833-m7",
-            "endTime": "23:59"
-        }
+        ]
     }
 ]

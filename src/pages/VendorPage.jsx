@@ -1,76 +1,57 @@
-import { useParams, Link } from 'react-router'
+import { Link, useParams } from 'react-router'
+import { useVendor } from '../hooks/useVendor.js'
 import MenuList from '../components/MenuList.jsx'
 import SpecialBanner from '../components/SpecialBanner.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
-import { useVendors } from '../hooks/useVendors.js'
 import useCart from '../hooks/useCart.js'
 import { useAuth } from '../hooks/useAuth.js'
 
 function VendorPage() {
     const { id } = useParams()
-    const { vendors, loading, error, reload } = useVendors()
+    const { vendor, menu, loading, error } = useVendor(id)
     const { addToCart } = useCart()
     const { user, loading: authLoading } = useAuth()
     const displayName = user?.displayName || user?.email
 
-    const selectedVendor = vendors.find((vendor) => vendor.id === id) ?? null
+    if (loading || authLoading) return <Loading />
+    if (error) return <ErrorMessage message={error} onRetry={() => window.location.reload()} />
+    if (!vendor) return <p>Vendor not found. <Link to="/">Back to vendors</Link></p>
 
-    const specialItem = selectedVendor?.menu.find(
-        (item) => item.special === true
-    )
-
-    let content
-
-    if (loading || authLoading) {
-        content = <Loading />
-    } else if (error) {
-        content = <ErrorMessage message={error} onRetry={reload} />
-    } else if (!selectedVendor) {
-        content = <p className="muted">Vendor not found.</p>
-    } else {
-        content = (
-            <>
-                <section>
-                    <h2 className="section-title">{selectedVendor.name}</h2>
-                    <p className="muted">{selectedVendor.location}</p>
-                    <p className="muted">Open: {selectedVendor.openHours}</p>
-
-                    <span className={selectedVendor.isOpen ? 'status open' : 'status closed'}>
-                        {selectedVendor.isOpen ? 'Open now' : 'Closed'}
-                    </span>
-                </section>
-
-                {specialItem && selectedVendor.dailySpecial && (
-                    <section>
-                        <h2 className="section-title">
-                            {user ? `Today’s special for ${displayName}` : "Today's Special"}
-                        </h2>
-
-                        <SpecialBanner
-                            item={specialItem}
-                            vendorName={selectedVendor.name}
-                            endTime={selectedVendor.dailySpecial.endTime}
-                            onAdd={addToCart}
-                        />
-                    </section>
-                )}
-
-                <section>
-                    <h2 className="section-title">Menu: {selectedVendor.name}</h2>
-                    <MenuList items={selectedVendor.menu} />
-                </section>
-            </>
-        )
-    }
+    // Each cart line must know its vendor, so orders can be split per vendor.
+    const items = menu.map((item) => ({ ...item, vendorId: vendor.id, vendorName: vendor.name }))
+    const specialItem = items.find((item) => item.special === true)
+    const specialEndsAt =
+        specialItem?.specialEndsAt ??
+        vendor.specialEndsAt ??
+        vendor.dailySpecial?.endTime
 
     return (
-        <main className="container">
-            <p>
-                <Link to="/">Back to vendors</Link>
-            </p>
+        <section>
+            <p><Link to="/">← All vendors</Link></p>
+            <h2 className="section-title">{vendor.name}</h2>
+            <p className="muted">{vendor.location} · {vendor.openHours}</p>
+            <span className={vendor.isOpen ? 'status open' : 'status closed'}>
+                {vendor.isOpen ? 'Open now' : 'Closed'}
+            </span>
 
-            {content}
-        </main>
+            {specialItem && specialEndsAt && (
+                <section>
+                    <h2 className="section-title">
+                        {user ? `Today’s special for ${displayName}` : "Today's Special"}
+                    </h2>
+
+                    <SpecialBanner
+                        item={specialItem}
+                        vendorName={vendor.name}
+                        specialEndsAt={specialEndsAt}
+                        onAdd={addToCart}
+                    />
+                </section>
+            )}
+
+            <h2 className="section-title">Menu: {vendor.name}</h2>
+            <MenuList items={items} />
+        </section>
     )
 }
 
