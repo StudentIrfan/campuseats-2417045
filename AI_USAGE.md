@@ -31,7 +31,7 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - Tool(s): Google Gemini
 - What I asked for: I asked for Gemini to suggest solutions for the optional stretch task on implementing a forgot password option in the Login page.
 - What I kept, changed or rejected, and why: I kept wrapping `sendPasswordResetEmail(auth, email)` inside `resetPassword(email)` in ![React][react] `AuthProvider.jsx` so all Firebase Auth calls stay in one place, along with the empty-email check, separate `resetting` state, and confirmation message in ![React][react] `LoginPage.jsx`. Instead of reusing the existing `.link` class (which uses white text for the green header and would be invisible on the white card), I used dedicated `.forgot-link` and `.field-success` classes.
-- One thing the AI got wrong and how I fixed it: One thing the AI got wrong and how I fixed it: When adding the `.forgot-link` and `.field-success` rules to ![CSS][css] `index.css`, the edit matched `.field-error` in two different sections and accidentally inserted duplicate ![CSS][css] CSS rules. I inspected ![CSS][css] `index.css` and removed the duplicated block so the styles are only defined once.
+- One thing the AI got wrong and how I fixed it: When adding the `.forgot-link` and `.field-success` rules to ![CSS][css] `index.css`, the edit matched `.field-error` in two different sections and accidentally inserted duplicate ![CSS][css] CSS rules. I inspected ![CSS][css] `index.css` and removed the duplicated block so the styles are only defined once.
 
 ## Week 6
 - Tool(s): Google Gemini
@@ -47,10 +47,14 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 
 ## Week 8
 - Tool(s): Google Gemini
-- What I asked for: 
-- What I kept, changed or rejected, and why: 
-- One thing the AI got wrong and how I fixed it: 
+- What I asked for: I struggled really hard with the optional stretch task on perfecting my Lighthouse analysis result on my own, so I asked for Gemini's suggestions for help. I exported the result as ![JSON][json] `Result.json` and asked for hints on which files and settings I need to tweak to hit that 100 on all the aspects (Previously it was: Performance 97, Accessibility 100, Best Practices 100, SEO 82).
+- What I kept, changed or rejected, and why: I followed its hints to add ![TXT][txt] `public/robots.txt` and a meta description in ![HTML][html] `index.html`, split Auth from Firestore and lazy-load routes (![JS][js] `firebase-auth.js`, ![React][react] `App.jsx`, ![JS][js] `useVendors.js`, ![React][react] `HomePage.jsx`), inline ![CSS][css] CSS and enable source maps in ![JS][js] `vite.config.js`, and set caching headers in ![JSON][json] `firebase.json` with stable heights in ![CSS][css] `index.css`. I rejected switching `onSnapshot` to `getDocs` since it contradicts with Lab 6 instructions that implements live updates, and pushed my Week 8 progress (All complete except ![MD][md] `AI_USAGE.md` and changes for improving Lighthouse results).
+- One thing the AI got wrong and how I fixed it: Its initial hints for logic implementation, specifically the lazy-loading and layout actually broke the webapp's `/admin` and `/dashboard` which was working just fine beforehand. It suddenly gives blank page when the navigation happens, and when inspected, it turns out the browser was still using a cached index.html that points to the now-deleted old ![JS][js] JS traces, thus throwing an error. Somehow, after implementing the hints, Performance also dropped to 94. I fixed both of these problems by adding a `Cache-Control` which is `no-cache` in ![JSON][json] `firebase.json` with a `vite:preloadError` reload handler in ![React][react] `main.jsx`, plus a short intro line in ![React][react] `HomePage.jsx` so LCP paints immediately, which helps Performance to reach 100.
 
 [js]: https://cdn.simpleicons.org/javascript?size=16
+[json]: https://api.iconify.design/material-icon-theme/json.svg?height=16
 [react]: https://cdn.simpleicons.org/react?size=16
 [css]: https://cdn.simpleicons.org/css?size=16
+[html]: https://cdn.simpleicons.org/html5?size=16
+[md]: https://api.iconify.design/material-icon-theme/markdown.svg?height=16
+[txt]: https://api.iconify.design/material-icon-theme/document.svg?height=16

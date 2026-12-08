@@ -5,18 +5,31 @@ import SpecialBanner from '../components/SpecialBanner.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
 import { useVendors } from '../hooks/useVendors.js'
 import { useAuth } from '../hooks/useAuth.js'
-import { subscribeToMenu } from '../services/vendors.js'
 
 function VendorSpecialCard({ vendor }) {
     const [menu, setMenu] = useState([])
 
     useEffect(() => {
-        const unsubscribe = subscribeToMenu(
-            vendor.id,
-            setMenu,
-            () => setMenu([]),
-        )
-        return () => unsubscribe?.()
+        let active = true
+        let unsubscribe = () => {}
+
+        import('../services/vendors.js')
+            .then(({ subscribeToMenu }) => {
+                if (!active) return
+                unsubscribe = subscribeToMenu(
+                    vendor.id,
+                    setMenu,
+                    () => setMenu([]),
+                )
+            })
+            .catch(() => {
+                if (active) setMenu([])
+            })
+
+        return () => {
+            active = false
+            unsubscribe?.()
+        }
     }, [vendor.id])
 
     const items = vendor.menu ?? menu
@@ -46,23 +59,25 @@ function HomePage() {
     const location = useLocation()
     const displayName = user?.displayName || user?.email
 
-    let content
+    return (
+        <>
+            <p className="muted">
+                Browse IIUM campus food stalls, check today’s specials, and track your pickup order live.
+            </p>
 
-    if (loading || authLoading) {
-        content = <Loading />
-    } else if (error) {
-        content = <ErrorMessage message={error} onRetry={reload} />
-    } else if (vendors.length === 0) {
-        content = <p className="muted">No vendors are available right now.</p>
-    } else {
-        content = (
-            <>
-                <section>
-                    <h2 className="section-title">
-                        {user ? `Today’s special for ${displayName}` : "Today's Specials"}
-                    </h2>
+            <section>
+                <h2 className="section-title">
+                    {user ? `Today’s special for ${displayName}` : "Today's Specials"}
+                </h2>
 
-                    {user ? (
+                {authLoading ? (
+                    <div className="card row specials-card" aria-busy="true">
+                        <p className="muted">Checking today’s special…</p>
+                    </div>
+                ) : user ? (
+                    loading ? (
+                        <Loading />
+                    ) : (
                         <div className="grid">
                             {vendors.map((vendor) => (
                                 <VendorSpecialCard
@@ -71,23 +86,31 @@ function HomePage() {
                                 />
                             ))}
                         </div>
-                    ) : (
-                        <div className="card row">
-                            <p className="muted">Log in to see today’s special</p>
-                            <Link
-                                to="/login"
-                                state={{ from: location.pathname }}
-                                className="btn btn-small"
-                            >
-                                Log in
-                            </Link>
-                        </div>
-                    )}
-                </section>
+                    )
+                ) : (
+                    <div className="card row specials-card">
+                        <p className="muted">Log in to see today’s special</p>
+                        <Link
+                            to="/login"
+                            state={{ from: location.pathname }}
+                            className="btn btn-small"
+                        >
+                            Log in
+                        </Link>
+                    </div>
+                )}
+            </section>
 
-                <section>
-                    <h2 className="section-title">Choose a vendor</h2>
+            <section>
+                <h2 className="section-title">Choose a vendor</h2>
 
+                {loading ? (
+                    <Loading />
+                ) : error ? (
+                    <ErrorMessage message={error} onRetry={reload} />
+                ) : vendors.length === 0 ? (
+                    <p className="muted">No vendors are available right now.</p>
+                ) : (
                     <div className="vendor-grid">
                         {vendors.map((vendor) => (
                             <VendorCard
@@ -96,15 +119,9 @@ function HomePage() {
                             />
                         ))}
                     </div>
-                </section>
-            </>
-        )
-    }
-
-    return (
-        <main className="container">
-            {content}
-        </main>
+                )}
+            </section>
+        </>
     )
 }
 
