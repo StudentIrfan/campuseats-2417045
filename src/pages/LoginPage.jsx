@@ -21,7 +21,6 @@ function LoginPage() {
         setMessage('')
         setBusy(true)
         try {
-            // TODO 3: await login(email, password), then navigate(goTo, { replace: true })
             await login(email, password)
             navigate(goTo, { replace: true })
         } catch (err) {
@@ -35,7 +34,6 @@ function LoginPage() {
         setError('')
         setMessage('')
         try {
-            // TODO 4: same as TODO 3, but await loginWithGoogle()
             await loginWithGoogle()
             navigate(goTo, { replace: true })
         } catch (err) {
