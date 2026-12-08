@@ -45,6 +45,12 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - What I kept, changed or rejected, and why: For the most part, I kept its work, especially the sections that completes the optional task given, as I do not know the correct addition myself, especially after the successful testing in Rules Playground. However for some TODO(s) 4-6, I suppose it is because of the hallucination rate of Gemini, it changed most of the already given coding so I had to change them back myself and configure how to incorporate its ideas into the task.
 - One thing the AI got wrong and how I fixed it: Gemini told me to tweak some coding in the CampusEats project, which is contradictory to the task's instruction, so I ended up discarding that suggestion and told it to stick to `firestore.rules` only. After that, it gave me the different version of `firestore.rules`, which can successfully encompass all the instructions given in the tasks I gave it.
 
+## Week 8
+- Tool(s): Google Gemini
+- What I asked for: 
+- What I kept, changed or rejected, and why: 
+- One thing the AI got wrong and how I fixed it: 
+
 [js]: https://cdn.simpleicons.org/javascript?size=16
 [react]: https://cdn.simpleicons.org/react?size=16
 [css]: https://cdn.simpleicons.org/css?size=16

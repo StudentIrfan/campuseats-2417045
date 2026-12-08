@@ -1,67 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useAuth } from '../hooks/useAuth.js'
-
-function toEndMillis(specialEndsAt) {
-    if (!specialEndsAt) return null
-    if (typeof specialEndsAt.toMillis === 'function') {
-        return specialEndsAt.toMillis()
-    }
-    if (specialEndsAt instanceof Date) {
-        return specialEndsAt.getTime()
-    }
-    if (typeof specialEndsAt === 'number') {
-        return specialEndsAt
-    }
-    if (typeof specialEndsAt === 'string') {
-        const hhmm = /^(\d{1,2}):(\d{2})$/.exec(specialEndsAt)
-        if (hhmm) {
-            const end = new Date()
-            end.setHours(Number(hhmm[1]), Number(hhmm[2]), 0, 0)
-            return end.getTime()
-        }
-        const parsed = Date.parse(specialEndsAt)
-        return Number.isNaN(parsed) ? null : parsed
-    }
-    return null
-}
-
-function formatEndTime(endMs) {
-    const end = new Date(endMs)
-    const now = new Date()
-    const sameDay =
-        end.getFullYear() === now.getFullYear() &&
-        end.getMonth() === now.getMonth() &&
-        end.getDate() === now.getDate()
-
-    if (sameDay) {
-        return end.toLocaleTimeString([], {
-            hour: 'numeric',
-            minute: '2-digit',
-        })
-    }
-
-    return end.toLocaleString([], {
-        month: 'short',
-        day: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-    })
-}
-
-function formatCountdown(remainingMs) {
-    const totalSeconds = Math.floor(remainingMs / 1000)
-    const days = Math.floor(totalSeconds / 86400)
-    const hours = Math.floor((totalSeconds % 86400) / 3600)
-    const minutes = Math.floor((totalSeconds % 3600) / 60)
-    const seconds = totalSeconds % 60
-
-    const time = [hours, minutes, seconds]
-        .map((value) => String(value).padStart(2, '0'))
-        .join(':')
-
-    return days > 0 ? `${days}d ${time}` : time
-}
+import { formatEndTime, getSpecialCountdown, toEndMillis } from '../features.js'
 
 function SpecialBanner({ item, vendorName, specialEndsAt, onAdd, to }) {
     const { user, loading } = useAuth()
@@ -102,12 +42,7 @@ function SpecialBanner({ item, vendorName, specialEndsAt, onAdd, to }) {
         return <p className="muted">The daily special is not configured correctly.</p>
     }
 
-    const remainingMs = Math.max(0, endMs - nowMs)
-    const isExpired = remainingMs <= 0
-
-    const countdownLabel = isExpired
-        ? "Today's special has ended"
-        : `Ends in ${formatCountdown(remainingMs)}`
+    const { isExpired, label: countdownLabel } = getSpecialCountdown(specialEndsAt, nowMs)
 
     const bannerContent = (
         <>
