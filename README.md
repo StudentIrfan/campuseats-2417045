@@ -19,7 +19,10 @@ If you are developing a production application, we recommend using TypeScript wi
 
 ## Vendor Credits
 
-Vendors 2–4 from 2418497, 2416229, and 2412833.
+McDonald's: 2412833
+Woodfire: 2416229
+Nasi Ayam Gepuk T20: 2418497
 
 ## Firebase Pre-work
+
 Firebase project ID: campuseats-2417045
