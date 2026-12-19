@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import VendorCard from '../components/VendorCard.jsx'
 import SpecialBanner from '../components/SpecialBanner.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
@@ -57,6 +57,8 @@ function HomePage() {
     const { vendors, loading, error, reload } = useVendors()
     const { user, loading: authLoading } = useAuth()
     const location = useLocation()
+    const [params, setParams] = useSearchParams()
+    const showOnlySpecial = params.get('view') === 'special'
     const displayName = user?.displayName || user?.email
 
     return (
@@ -65,10 +67,21 @@ function HomePage() {
                 Browse IIUM campus food stalls, check today’s specials, and track your pickup order live.
             </p>
 
-            <section>
-                <h2 className="section-title">
-                    {user ? `Today’s special for ${displayName}` : "Today's Specials"}
-                </h2>
+            <section id="today-special">
+                <div className="row">
+                    <h2 className="section-title">
+                        {user ? `Today’s special for ${displayName}` : "Today's Specials"}
+                    </h2>
+                    {showOnlySpecial && (
+                        <button
+                            type="button"
+                            className="btn btn-outline btn-small"
+                            onClick={() => setParams({})}
+                        >
+                            Show all vendors
+                        </button>
+                    )}
+                </div>
 
                 {authLoading ? (
                     <div className="card row specials-card" aria-busy="true">
@@ -92,7 +105,7 @@ function HomePage() {
                         <p className="muted">Log in to see today’s special</p>
                         <Link
                             to="/login"
-                            state={{ from: location.pathname }}
+                            state={{ from: location.pathname + location.search }}
                             className="btn btn-small"
                         >
                             Log in
@@ -101,26 +114,28 @@ function HomePage() {
                 )}
             </section>
 
-            <section>
-                <h2 className="section-title">Choose a vendor</h2>
+            {!showOnlySpecial && (
+                <section>
+                    <h2 className="section-title">Choose a vendor</h2>
 
-                {loading ? (
-                    <Loading />
-                ) : error ? (
-                    <ErrorMessage message={error} onRetry={reload} />
-                ) : vendors.length === 0 ? (
-                    <p className="muted">No vendors are available right now.</p>
-                ) : (
-                    <div className="vendor-grid">
-                        {vendors.map((vendor) => (
-                            <VendorCard
-                                key={vendor.id}
-                                vendor={vendor}
-                            />
-                        ))}
-                    </div>
-                )}
-            </section>
+                    {loading ? (
+                        <Loading />
+                    ) : error ? (
+                        <ErrorMessage message={error} onRetry={reload} />
+                    ) : vendors.length === 0 ? (
+                        <p className="muted">No vendors are available right now.</p>
+                    ) : (
+                        <div className="vendor-grid">
+                            {vendors.map((vendor) => (
+                                <VendorCard
+                                    key={vendor.id}
+                                    vendor={vendor}
+                                />
+                            ))}
+                        </div>
+                    )}
+                </section>
+            )}
         </>
     )
 }

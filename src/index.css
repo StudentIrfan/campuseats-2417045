@@ -279,3 +279,12 @@ a.card:hover { border-color: var(--green-light); }
 align-items: center; margin-top: 0.6rem; }
 .order-actions input { width: auto; }
 .btn-small { padding: 0.3rem 0.8rem; font-size: 0.85rem; }
+
+/* Lab 9 B1: the header wraps on a 390 px phone screen */
+@media (max-width: 600px) {
+.header { flex-wrap: wrap; gap: 0.5rem; padding: 0.75rem 1rem; }
+.nav { flex-wrap: wrap; gap: 0.5rem 1rem; font-size: 0.95rem; }
+.container { padding: 1rem; }
+}
+
+.install-btn { font-weight: 700; text-decoration: underline; }
